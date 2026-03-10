@@ -7,6 +7,13 @@ export default defineEventHandler(async (event) => {
   })
   event.context.user = session?.user
 
+  // Protect user profile routes
+  if (event.path.startsWith('/u/')) {
+    if (!session?.user) {
+      return sendRedirect(event, '/login', 302)
+    }
+  }
+
   // Protect dashboard routes
   if (event.path.startsWith('/dashboard')) {
     if (!session?.user) {

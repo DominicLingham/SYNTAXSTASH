@@ -1,5 +1,35 @@
 <script lang="ts" setup>
+import type { UserSearchResult } from '~/types/user'
+
 const searchQuery = ref('')
+const searchResults = ref<UserSearchResult[]>([])
+const isSearching = ref(false)
+const searchError = ref(false)
+
+const isActiveSearch = computed(() => searchQuery.value.trim().length >= 2)
+
+watchDebounced(searchQuery, async (q) => {
+  if (q.trim().length < 2) {
+    searchResults.value = []
+    return
+  }
+
+  isSearching.value = true
+  searchError.value = false
+
+  try {
+    searchResults.value = await $fetch<UserSearchResult[]>('/api/users/search', {
+      query: { q: q.trim() },
+    })
+  }
+  catch {
+    searchError.value = true
+    searchResults.value = []
+  }
+  finally {
+    isSearching.value = false
+  }
+}, { debounce: 300 })
 
 const tabs = [
   { label: 'Friends', slot: 'friends' as const },
@@ -29,15 +59,50 @@ const tabs = [
         </div>
       </div>
 
+      <!-- Search -->
       <UInput
         v-model="searchQuery"
         placeholder="Search for people by username..."
         icon="material-symbols:search-rounded"
-        disabled
         size="lg"
+        :loading="isSearching"
       />
 
-      <UTabs :items="tabs">
+      <!-- Search results -->
+      <template v-if="isActiveSearch">
+        <div v-if="isSearching" class="flex flex-col gap-1">
+          <div
+            v-for="i in 3"
+            :key="i"
+            class="h-16 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 animate-pulse"
+          />
+        </div>
+
+        <div v-else-if="searchError" class="flex flex-col items-center justify-center py-10 text-center gap-2">
+          <UIcon name="material-symbols:error-rounded" class="text-3xl text-zinc-300 dark:text-zinc-600" />
+          <p class="text-sm text-zinc-500">
+            Something went wrong. Please try again.
+          </p>
+        </div>
+
+        <div v-else-if="searchResults.length === 0" class="flex flex-col items-center justify-center py-10 text-center gap-2">
+          <UIcon name="material-symbols:person-search-rounded" class="text-3xl text-zinc-300 dark:text-zinc-600" />
+          <p class="text-sm text-zinc-500">
+            No users found for "<span class="font-medium">{{ searchQuery }}</span>"
+          </p>
+        </div>
+
+        <div v-else class="flex flex-col">
+          <NetworkUserSearchResult
+            v-for="result in searchResults"
+            :key="result.id"
+            :user="result"
+          />
+        </div>
+      </template>
+
+      <!-- Tabs: shown when not actively searching -->
+      <UTabs v-else :items="tabs">
         <template #friends>
           <div class="flex flex-col items-center justify-center py-16 text-center gap-3">
             <UIcon name="material-symbols:group-rounded" class="text-5xl text-zinc-300 dark:text-zinc-700" />
