@@ -1,14 +1,21 @@
-<script setup lang="ts">
-</script>
-
 <template>
-  <UContainer class="min-h-[100%] flex flex-col gap-4">
-    <div class="min-h-60 flex flex-col gap-4 p-4 rounded-md border-2 border-primary-500 dark:border-primary-800 bg-elevated">
-      <h1>Stuff</h1>
+  <div>
+    <div class="sticky top-16 z-10 px-6 py-3 backdrop-blur-md bg-white/80 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-zinc-800">
+      <h1 class="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+        Resources
+      </h1>
     </div>
-  </UContainer>
+
+    <div class="px-6 py-4">
+      <div class="flex flex-col items-center justify-center py-24 text-center gap-3">
+        <UIcon name="material-symbols:folder-rounded" class="text-5xl text-zinc-300 dark:text-zinc-700" />
+        <h3 class="font-semibold text-zinc-900 dark:text-zinc-100">
+          No resources yet
+        </h3>
+        <p class="text-sm text-zinc-500 max-w-xs">
+          Save links, articles, or write your own resources to build your personal library.
+        </p>
+      </div>
+    </div>
+  </div>
 </template>
-
-<style scoped>
-
-</style>

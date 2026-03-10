@@ -54,9 +54,15 @@ npx drizzle-kit studio   # Open Drizzle Studio GUI
 
 ### Database Patterns
 - Timestamps use bigint milliseconds (`Date.now()`)
-- Diary and DiaryEntry tables use soft deletes (`deletedAt` field)
+- Soft deletes (`deletedAt` field) on Diary, DiaryEntry, and Resource tables
 - TipTap content stored as JSONB in `content` columns
 - User-diary relationship is one-to-one (unique userId constraint)
+- Resources support tagging via a `resourceTag` junction table (many-to-many with `tag`)
+- Resources have an `isExternal` boolean: external resources store a URL, internal ones store TipTap JSONB content
+
+### Routing
+- Dashboard uses Nuxt's nested layouts: `/pages/dashboard.vue` is the layout shell, sub-pages live in `/pages/dashboard/` (index, diary, resources, account)
+- Auth-required pages redirect to `/login`; new OAuth users without a username are redirected to `/setup-username`
 
 ### Component Conventions
 - All components use `<script setup lang="ts">`
